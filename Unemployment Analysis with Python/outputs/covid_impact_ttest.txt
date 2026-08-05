@@ -1,0 +1,4 @@
+Pre-COVID mean unemployment rate: 9.61% (n=588)
+COVID period mean unemployment rate: 20.19% (n=152)
+Absolute increase: 10.58 percentage points
+Welch t-test: t=7.8544, p=4.591576e-13
