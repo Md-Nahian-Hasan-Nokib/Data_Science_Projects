@@ -66,11 +66,7 @@ def save_exploratory_plots(df):
 
 
 def encode_and_split(df, label_encoder):
-    """
-    Encode the species labels and split off a final test set (20%).
-    The test set is held out here and must not be touched again until
-    the very end - not for training, not for cross-validation.
-    """
+   
     X = df[FEATURE_COLUMNS].values
     y = label_encoder.fit_transform(df["Species"].values)
 
@@ -82,7 +78,6 @@ def encode_and_split(df, label_encoder):
 
 
 def scale_features(X_train, X_test):
-    """Fit a StandardScaler on the training data only, then apply it to both sets."""
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
     X_test_scaled = scaler.transform(X_test)
