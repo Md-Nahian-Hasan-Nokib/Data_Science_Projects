@@ -174,7 +174,7 @@ def save_results_summary(test_accuracy, accuracy_scores, test_roc_auc, roc_auc_s
 
 
 def main():
-    # Always run relative to this script's own folder, regardless of caller's cwd
+
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
     print("STEP 1: Load & clean the dataset")
