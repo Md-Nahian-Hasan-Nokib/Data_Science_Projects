@@ -1,0 +1,4 @@
+Model,Total_lift_%,Median_market_lift_%
+Engineered sqrt(TV) x Radio (selected),38.87849297979906,36.00490768414714
+Random Forest,32.4998422483108,30.19511795538392
+Gradient Boosting,34.701117280512285,32.47059676790748
