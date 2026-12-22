@@ -1,3 +1,17 @@
+"""
+Car Price Prediction with Machine Learning - CodeAlpha Internship, Task 3
+=========================================================================
+
+Predicts the selling price of a used car (in lakhs) from its original
+showroom price, age, mileage, fuel type, seller type, transmission and
+number of previous owners, using a Gradient Boosting Regressor.
+
+Usage:
+    python car_price_prediction.py
+
+Input:  data/car data.csv
+Output: outputs/model_results.csv and charts in outputs/charts/
+"""
 
 import os
 import pandas as pd
@@ -7,13 +21,16 @@ from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "data", "car data.csv")
+OUT_DIR = os.path.join(BASE_DIR, "outputs")
+CHART_DIR = os.path.join(OUT_DIR, "charts")
+
 RANDOM_STATE = 42
-DATA_PATH = "car data.csv"
 CATEGORICAL_COLUMNS = ["Fuel_Type", "Selling_type", "Transmission"]
 
-# Selected via grid search (shuffled 5-fold CV) over Linear/Ridge/Random Forest/
-# Gradient Boosting; Gradient Boosting with these settings gave the best and
-# most stable repeated-CV R2 (0.913, lowest std of all candidates tested).
+# Gradient Boosting settings: 300 shallow trees (depth 4) with a small learning
+# rate (0.05), a standard setup that limits overfitting on a ~300-row dataset.
 GB_PARAMS = dict(
     n_estimators=300, max_depth=4, learning_rate=0.05, subsample=1.0,
     random_state=RANDOM_STATE,
@@ -23,7 +40,8 @@ GB_PARAMS = dict(
 def load_dataset(path):
     """Read the car price CSV file into a DataFrame."""
     df = pd.read_csv(path)
-    print(f"Loaded {len(df)} rows, {len(df.columns)} columns from '{path}'")
+    print(f"Loaded {len(df)} rows, {len(df.columns)} columns from "
+          f"'{os.path.relpath(path, BASE_DIR)}'")
     return df
 
 
@@ -60,9 +78,9 @@ def save_exploratory_plots(df):
     plt.figure(figsize=(7, 6))
     sns.heatmap(numeric_df.corr(), annot=True, cmap="coolwarm", fmt=".2f")
     plt.title("Feature Correlation Heatmap")
-    plt.savefig("correlation_heatmap.png", dpi=150, bbox_inches="tight")
+    plt.savefig(os.path.join(CHART_DIR, "correlation_heatmap.png"), dpi=150, bbox_inches="tight")
     plt.close()
-    print("Saved correlation_heatmap.png")
+    print("Saved outputs/charts/correlation_heatmap.png")
 
 
 def encode_and_split(df):
@@ -75,7 +93,8 @@ def encode_and_split(df):
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=RANDOM_STATE
     )
-    print(f"Held out {len(X_test)} test samples; {len(X_train)} remain for training/cross-validation")
+    print(f"Held out {len(X_test)} test samples; "
+          f"{len(X_train)} remain for training/cross-validation")
     return X_train, X_test, y_train, y_test, X.columns
 
 
@@ -87,10 +106,12 @@ def cross_validate_model(X_train, y_train):
 
 
 def train_model(X_train, y_train):
-    """Train a Gradient Boosting Regressor - benchmarked against Linear/Ridge
-    Regression and Random Forest via repeated cross-validation, it gave the
-    best and most stable R2 for this mix of numeric/categorical features and
-    the non-linear effect of age/mileage on price."""
+    """
+    Train the final Gradient Boosting Regressor on the training set.
+    Boosted trees handle the mix of numeric and one-hot features and the
+    non-linear effect of age and mileage on price without manual feature
+    transformations.
+    """
     model = GradientBoostingRegressor(**GB_PARAMS)
     model.fit(X_train, y_train)
     return model
@@ -105,9 +126,9 @@ def save_prediction_plot(y_test, y_pred):
     plt.xlabel("Actual Selling Price (lakhs)")
     plt.ylabel("Predicted Selling Price (lakhs)")
     plt.title("Actual vs Predicted Selling Price - Gradient Boosting Regressor")
-    plt.savefig("actual_vs_predicted.png", dpi=150, bbox_inches="tight")
+    plt.savefig(os.path.join(CHART_DIR, "actual_vs_predicted.png"), dpi=150, bbox_inches="tight")
     plt.close()
-    print("Saved actual_vs_predicted.png")
+    print("Saved outputs/charts/actual_vs_predicted.png")
 
 
 def save_feature_importance_plot(model, feature_names):
@@ -117,9 +138,9 @@ def save_feature_importance_plot(model, feature_names):
     importances.plot(kind="barh", color="#1f77b4")
     plt.xlabel("Importance")
     plt.title("Feature Importance - Gradient Boosting Regressor")
-    plt.savefig("feature_importance.png", dpi=150, bbox_inches="tight")
+    plt.savefig(os.path.join(CHART_DIR, "feature_importance.png"), dpi=150, bbox_inches="tight")
     plt.close()
-    print("Saved feature_importance.png")
+    print("Saved outputs/charts/feature_importance.png")
 
 
 def save_results_summary(test_r2, test_mae, test_rmse, cv_r2_scores):
@@ -131,13 +152,12 @@ def save_results_summary(test_r2, test_mae, test_rmse, cv_r2_scores):
         "Test RMSE": [test_rmse],
         "CV Mean R2": [cv_r2_scores.mean()],
         "CV Std R2": [cv_r2_scores.std()],
-    }).to_csv("model_results.csv", index=False)
-    print("Saved model_results.csv")
+    }).to_csv(os.path.join(OUT_DIR, "model_results.csv"), index=False)
+    print("Saved outputs/model_results.csv")
 
 
 def main():
-
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    os.makedirs(CHART_DIR, exist_ok=True)
 
     print("STEP 1: Load & clean the dataset")
     df = load_dataset(DATA_PATH)

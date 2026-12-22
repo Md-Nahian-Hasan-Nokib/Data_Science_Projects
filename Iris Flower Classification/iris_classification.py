@@ -1,3 +1,17 @@
+"""
+Iris Flower Classification - CodeAlpha Internship, Task 1
+=========================================================
+
+Classifies iris flowers into three species (setosa, versicolor, virginica)
+from sepal and petal measurements, using a Support Vector Machine with an
+RBF kernel.
+
+Usage:
+    python iris_classification.py
+
+Input:  data/Iris.csv
+Output: outputs/model_results.csv and charts in outputs/charts/
+"""
 
 import os
 import pandas as pd
@@ -16,15 +30,20 @@ from sklearn.metrics import (
     auc,
 )
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "data", "Iris.csv")
+OUT_DIR = os.path.join(BASE_DIR, "outputs")
+CHART_DIR = os.path.join(OUT_DIR, "charts")
+
 RANDOM_STATE = 42
-DATA_PATH = "Iris.csv"
 FEATURE_COLUMNS = ["SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm"]
 
 
 def load_dataset(path):
     """Read the Iris CSV file into a DataFrame."""
     df = pd.read_csv(path)
-    print(f"Loaded {len(df)} rows, {len(df.columns)} columns from '{path}'")
+    print(f"Loaded {len(df)} rows, {len(df.columns)} columns from "
+          f"'{os.path.relpath(path, BASE_DIR)}'")
     return df
 
 
@@ -53,31 +72,40 @@ def clean_dataset(df):
 def save_exploratory_plots(df):
     """Save a pairplot and a feature-correlation heatmap to disk."""
     sns.pairplot(df, hue="Species", diag_kind="hist")
-    plt.savefig("pairplot.png", dpi=150, bbox_inches="tight")
+    plt.savefig(os.path.join(CHART_DIR, "pairplot.png"), dpi=150, bbox_inches="tight")
     plt.close()
 
     plt.figure(figsize=(6, 5))
     sns.heatmap(df[FEATURE_COLUMNS].corr(), annot=True, cmap="coolwarm", fmt=".2f")
     plt.title("Feature Correlation Heatmap")
-    plt.savefig("correlation_heatmap.png", dpi=150, bbox_inches="tight")
+    plt.savefig(os.path.join(CHART_DIR, "correlation_heatmap.png"), dpi=150, bbox_inches="tight")
     plt.close()
 
-    print("Saved pairplot.png and correlation_heatmap.png")
+    print("Saved outputs/charts/pairplot.png and outputs/charts/correlation_heatmap.png")
 
 
 def encode_and_split(df, label_encoder):
-   
+    """
+    Encode species names as integers, then split 80/20 into train/test sets.
+    The split is stratified so each species keeps the same share in both sets.
+    """
     X = df[FEATURE_COLUMNS].values
     y = label_encoder.fit_transform(df["Species"].values)
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=RANDOM_STATE, stratify=y
     )
-    print(f"Held out {len(X_test)} test samples; {len(X_train)} remain for training/cross-validation")
+    print(f"Held out {len(X_test)} test samples; "
+          f"{len(X_train)} remain for training/cross-validation")
     return X_train, X_test, y_train, y_test
 
 
 def scale_features(X_train, X_test):
+    """
+    Standardize features to mean 0 and std 1. The scaler is fit on the
+    training set only, then applied to the test set, so no test information
+    leaks into training. SVMs need this because they are distance-based.
+    """
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
     X_test_scaled = scaler.transform(X_test)
@@ -117,9 +145,9 @@ def save_confusion_matrix(y_test, y_pred, class_names):
     plt.xlabel("Predicted")
     plt.ylabel("Actual")
     plt.title("Confusion Matrix - Support Vector Machine")
-    plt.savefig("confusion_matrix.png", dpi=150, bbox_inches="tight")
+    plt.savefig(os.path.join(CHART_DIR, "confusion_matrix.png"), dpi=150, bbox_inches="tight")
     plt.close()
-    print("Saved confusion_matrix.png")
+    print("Saved outputs/charts/confusion_matrix.png")
 
 
 def save_roc_curves(y_test, y_proba, model_classes, class_names):
@@ -141,7 +169,8 @@ def save_roc_curves(y_test, y_proba, model_classes, class_names):
     plt.figure(figsize=(7, 6))
     colors = ["#1f77b4", "#ff7f0e", "#2ca02c"]
     for i, color in zip(range(n_classes), colors):
-        plt.plot(fpr[i], tpr[i], color=color, lw=2, label=f"{class_names[i]} (AUC = {roc_auc[i]:.3f})")
+        plt.plot(fpr[i], tpr[i], color=color, lw=2,
+                 label=f"{class_names[i]} (AUC = {roc_auc[i]:.3f})")
     plt.plot(
         fpr["micro"], tpr["micro"], color="deeppink", linestyle=":", lw=2,
         label=f"micro-average (AUC = {roc_auc['micro']:.3f})",
@@ -153,9 +182,9 @@ def save_roc_curves(y_test, y_proba, model_classes, class_names):
     plt.ylabel("True Positive Rate")
     plt.title("ROC Curves - Support Vector Machine (One-vs-Rest)")
     plt.legend(loc="lower right")
-    plt.savefig("roc_curve.png", dpi=150, bbox_inches="tight")
+    plt.savefig(os.path.join(CHART_DIR, "roc_curve.png"), dpi=150, bbox_inches="tight")
     plt.close()
-    print("Saved roc_curve.png")
+    print("Saved outputs/charts/roc_curve.png")
 
     return roc_auc_score(y_test, y_proba, multi_class="ovr", average="macro")
 
@@ -169,13 +198,12 @@ def save_results_summary(test_accuracy, accuracy_scores, test_roc_auc, roc_auc_s
         "CV Std": [accuracy_scores.std()],
         "Test ROC-AUC (macro)": [test_roc_auc],
         "CV ROC-AUC (macro)": [roc_auc_scores.mean()],
-    }).to_csv("model_results.csv", index=False)
-    print("Saved model_results.csv")
+    }).to_csv(os.path.join(OUT_DIR, "model_results.csv"), index=False)
+    print("Saved outputs/model_results.csv")
 
 
 def main():
-
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    os.makedirs(CHART_DIR, exist_ok=True)
 
     print("STEP 1: Load & clean the dataset")
     df = load_dataset(DATA_PATH)

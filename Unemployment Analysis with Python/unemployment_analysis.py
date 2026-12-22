@@ -1,5 +1,21 @@
 
 
+"""
+Unemployment Analysis with Python - CodeAlpha Internship, Task 2
+================================================================
+
+Analyzes unemployment in India (2019-2020): data cleaning, trends over time,
+rural vs urban gaps, the COVID-19 lockdown shock (tested with a Welch t-test),
+seasonal patterns, state and zone rankings, and a Random Forest model that
+predicts the unemployment rate.
+
+Usage:
+    python unemployment_analysis.py
+
+Input:  data/Unemployment in India.csv, data/Unemployment_Rate_upto_11_2020.csv
+Output: cleaned data, statistics and model metrics in outputs/, charts in outputs/charts/
+"""
+
 import os
 import warnings
 import numpy as np
@@ -27,8 +43,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "outputs")
 CHART_DIR = os.path.join(OUT_DIR, "charts")
 
-INDIA_CSV = os.path.join(BASE_DIR, "Unemployment in India.csv")
-CSV_2020 = os.path.join(BASE_DIR, "Unemployment_Rate_upto_11_2020.csv")
+INDIA_CSV = os.path.join(BASE_DIR, "data", "Unemployment in India.csv")
+CSV_2020 = os.path.join(BASE_DIR, "data", "Unemployment_Rate_upto_11_2020.csv")
 
 # India's national COVID-19 lockdown was announced on 24 March 2020 and took
 # effect the next day. We treat April 2020 onward as "the COVID period".
@@ -51,7 +67,7 @@ COLORS = {
     "magenta": "#e87ba4", "green": "#008300", "violet": "#4a3aa7", "red": "#e34948",
 }
 CATEGORY_COLOR_ORDER = [COLORS["blue"], COLORS["orange"], COLORS["aqua"], COLORS["yellow"],
-                         COLORS["magenta"], COLORS["green"], COLORS["violet"], COLORS["red"]]
+                        COLORS["magenta"], COLORS["green"], COLORS["violet"], COLORS["red"]]
 INK, INK_SECONDARY, INK_MUTED = "#0b0b0b", "#52514e", "#898781"
 GRIDLINE, CHART_SURFACE = "#e1e0d9", "#fcfcfb"
 
@@ -143,7 +159,7 @@ def load_2020_dataset():
     df = df.dropna(subset=["Date"])
 
     numeric_columns = ["Unemployment_Rate", "Employed", "Labour_Participation_Rate",
-                        "longitude", "latitude"]
+                       "longitude", "latitude"]
     for col in numeric_columns:
         df[col] = pd.to_numeric(df[col], errors="coerce")
     df = df.dropna(subset=["Unemployment_Rate", "Employed", "Labour_Participation_Rate"])
@@ -253,7 +269,8 @@ def chart_covid_impact(india):
     ax.set_xticks(x_positions)
     ax.set_xticklabels(grouped.index)
     ax.set_ylabel("Average Unemployment Rate (%)")
-    ax.set_title("COVID-19 Impact on Unemployment (Pre vs During Lockdown)", fontsize=12.5, loc="left")
+    ax.set_title("COVID-19 Impact on Unemployment (Pre vs During Lockdown)",
+                 fontsize=12.5, loc="left")
     ax.legend()
     savefig(fig, "03_covid_impact_bar.png")
 
@@ -262,13 +279,15 @@ def chart_seasonal_pattern(india):
     """Chart 4: average unemployment by calendar month, using pre-COVID data
     only so the lockdown shock doesn't distort the seasonal picture."""
     month_order = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+                   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     seasonal = (india[~india["Is_Covid"]].groupby("Month_Name")["Unemployment_Rate"]
                 .mean().reindex(month_order).dropna())
 
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    ax.bar(seasonal.index, seasonal.values, color=COLORS["blue"], edgecolor=CHART_SURFACE, linewidth=1.5)
-    ax.set_title("Seasonal Pattern - Avg Unemployment Rate by Month (Pre-COVID)", fontsize=12.5, loc="left")
+    ax.bar(seasonal.index, seasonal.values, color=COLORS["blue"],
+           edgecolor=CHART_SURFACE, linewidth=1.5)
+    ax.set_title("Seasonal Pattern - Avg Unemployment Rate by Month (Pre-COVID)",
+                 fontsize=12.5, loc="left")
     ax.set_ylabel("Unemployment Rate (%)")
     savefig(fig, "04_seasonal_pattern.png")
 
@@ -301,10 +320,13 @@ def chart_recovery_trend(r2020):
     national_2020 = r2020.groupby("Date")["Unemployment_Rate"].mean().reset_index()
 
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    ax.plot(national_2020["Date"], national_2020["Unemployment_Rate"], color=COLORS["blue"], linewidth=2)
+    ax.plot(national_2020["Date"], national_2020["Unemployment_Rate"],
+            color=COLORS["blue"], linewidth=2)
     ax.axvline(LOCKDOWN_START, color=COLORS["red"], linestyle="--", linewidth=1.3)
-    ax.text(LOCKDOWN_START, ax.get_ylim()[1] * 0.95, "  Lockdown", color=COLORS["red"], fontsize=9, va="top")
-    ax.set_title("National Unemployment Rate: Lockdown to Recovery (Jan-Oct 2020)", fontsize=12.5, loc="left")
+    ax.text(LOCKDOWN_START, ax.get_ylim()[1] * 0.95, "  Lockdown",
+            color=COLORS["red"], fontsize=9, va="top")
+    ax.set_title("National Unemployment Rate: Lockdown to Recovery (Jan-Oct 2020)",
+                 fontsize=12.5, loc="left")
     ax.set_ylabel("Unemployment Rate (%)")
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     savefig(fig, "07_recovery_trend_2020.png")
@@ -315,7 +337,8 @@ def chart_correlation_heatmap(india):
     correlation = india[["Unemployment_Rate", "Employed", "Labour_Participation_Rate"]].corr()
 
     fig, ax = plt.subplots(figsize=(5, 4.2))
-    sns.heatmap(correlation, annot=True, fmt=".2f", cmap=sns.light_palette(COLORS["blue"], as_cmap=True),
+    sns.heatmap(correlation, annot=True, fmt=".2f",
+                cmap=sns.light_palette(COLORS["blue"], as_cmap=True),
                 cbar=True, linewidths=1, linecolor=CHART_SURFACE, ax=ax, vmin=-1, vmax=1)
     ax.set_title("Correlation Matrix", fontsize=12.5, loc="left")
     savefig(fig, "08_correlation_heatmap.png")
@@ -358,9 +381,12 @@ def test_covid_impact(india):
           f"({'statistically significant' if is_significant else 'not significant'} at alpha=0.05)")
 
     with open(os.path.join(OUT_DIR, "covid_impact_ttest.txt"), "w") as f:
-        f.write(f"Pre-COVID mean unemployment rate: {pre_covid.mean():.2f}% (n={len(pre_covid)})\n")
-        f.write(f"COVID period mean unemployment rate: {during_covid.mean():.2f}% (n={len(during_covid)})\n")
-        f.write(f"Absolute increase: {during_covid.mean() - pre_covid.mean():.2f} percentage points\n")
+        f.write(f"Pre-COVID mean unemployment rate: {pre_covid.mean():.2f}% "
+                f"(n={len(pre_covid)})\n")
+        f.write(f"COVID period mean unemployment rate: {during_covid.mean():.2f}% "
+                f"(n={len(during_covid)})\n")
+        f.write(f"Absolute increase: {during_covid.mean() - pre_covid.mean():.2f} "
+                f"percentage points\n")
         f.write(f"Welch t-test: t={t_stat:.4f}, p={p_value:.6e}\n")
 
 
@@ -405,7 +431,8 @@ def train_and_evaluate_model(india):
     # One-hot encode the categorical columns (Region, Area); pass the numeric
     # columns through unchanged.
     preprocessing = ColumnTransformer(
-        transformers=[("category_encoder", OneHotEncoder(handle_unknown="ignore"), CATEGORY_FEATURES)],
+        transformers=[("category_encoder", OneHotEncoder(handle_unknown="ignore"),
+                       CATEGORY_FEATURES)],
         remainder="passthrough",
     )
     model = Pipeline([
@@ -434,7 +461,8 @@ def chart_feature_importance(model):
         .get_feature_names_out(CATEGORY_FEATURES)
     all_feature_names = list(encoded_names) + NUMERIC_FEATURES
 
-    importances = pd.Series(model.named_steps["random_forest"].feature_importances_, index=all_feature_names)
+    importances = pd.Series(model.named_steps["random_forest"].feature_importances_,
+                            index=all_feature_names)
     top_features = importances.sort_values(ascending=False).head(12).sort_values()
 
     fig, ax = plt.subplots(figsize=(8, 6))
