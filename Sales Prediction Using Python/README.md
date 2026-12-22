@@ -23,7 +23,7 @@ python sales_prediction.py --predict 150 30 10   # forecast one plan: TV Radio [
 
 | Path | Contents |
 |---|---|
-| `archive/Advertising.csv` | Dataset (200 markets) |
+| `data/Advertising.csv` | Dataset (200 markets) |
 | `sales_prediction.py` | Cleaning, feature selection, model comparison, impact analysis, budget optimization, forecasting |
 | `outputs/` | Result tables (CSV) |
 | `outputs/charts/` | Charts `01`–`09` |

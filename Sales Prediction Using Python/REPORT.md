@@ -1,6 +1,6 @@
 # Sales Prediction using Python — Task 4 Report
 
-**Dataset:** `archive/Advertising.csv`: 200 markets, each with advertising spend on **TV, Radio and Newspaper** and the resulting **Sales**. Units follow the standard documentation for this dataset (the ISLR *Advertising* data; the CSV itself has no units): spend is in **$ thousands** and sales in **thousands of units**.
+**Dataset:** `data/Advertising.csv`: 200 markets, each with advertising spend on **TV, Radio and Newspaper** and the resulting **Sales**. Units follow the standard documentation for this dataset (the ISLR *Advertising* data; the CSV itself has no units): spend is in **$ thousands** and sales in **thousands of units**.
 
 **Run it:**
 

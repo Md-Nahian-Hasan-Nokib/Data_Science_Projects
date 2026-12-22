@@ -11,7 +11,7 @@ Usage
     python sales_prediction.py                       # full pipeline -> outputs/
     python sales_prediction.py --predict 150 30 10   # forecast one plan (TV Radio [Newspaper])
 
-Data: archive/Advertising.csv - 200 markets, one row each.
+Data: data/Advertising.csv - 200 markets, one row each.
 Units (as documented for this classic dataset, the ISLR "Advertising" data;
 the CSV itself carries no units): spend in thousands of dollars, Sales in
 thousands of units sold.
@@ -47,7 +47,7 @@ warnings.filterwarnings("ignore")
 # =============================================================================
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_CSV = os.path.join(BASE_DIR, "archive", "Advertising.csv")
+DATA_CSV = os.path.join(BASE_DIR, "data", "Advertising.csv")
 OUT_DIR = os.path.join(BASE_DIR, "outputs")
 CHART_DIR = os.path.join(OUT_DIR, "charts")
 

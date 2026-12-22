@@ -1,6 +1,6 @@
 # Unemployment Analysis with Python — Task 2 Report
 
-**Datasets used** (already present in this folder, no download needed):
+**Datasets used** (in the `data/` folder, no download needed):
 
 | File | Coverage | Granularity |
 |---|---|---|
@@ -52,7 +52,7 @@ Run `python unemployment_analysis.py` to regenerate everything in `outputs/` (cl
 
 The actual-vs-predicted diagnostic (`10_actual_vs_predicted.png`) shows it tracks the bulk of the data well but under-predicts a handful of extreme outlier states/months (e.g. Tripura's 70%+ spike), which is expected given how few extreme examples exist to learn from.
 
-*A Linear Regression baseline was tried earlier and dropped from the pipeline at the user's request — it scored R²=0.49, meaningfully worse than the Random Forest, so nothing was lost by removing it.*
+*A Linear Regression baseline was also tested. It scored R²=0.49, clearly worse than the Random Forest, so it is not part of the final pipeline.*
 
 ## 4. Policy implications
 
