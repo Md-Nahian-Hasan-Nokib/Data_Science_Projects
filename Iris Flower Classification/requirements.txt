@@ -1,0 +1,5 @@
+pandas>=2.0
+matplotlib>=3.6
+seaborn>=0.13
+# SVC(probability=True) is deprecated in scikit-learn 1.9 and removed in 1.11
+scikit-learn>=1.2,<1.11

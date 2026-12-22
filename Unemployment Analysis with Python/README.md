@@ -16,13 +16,13 @@ CodeAlpha Data Science Internship: analyze unemployment in India from 2019 to 20
 
 | File | Coverage | Detail |
 |---|---|---|
-| `Unemployment in India.csv` | May 2019 – Jun 2020 | By state, rural vs urban |
-| `Unemployment_Rate_upto_11_2020.csv` | Jan 2020 – Oct 2020 | By state and geographic zone |
+| `data/Unemployment in India.csv` | May 2019 – Jun 2020 | By state, rural vs urban |
+| `data/Unemployment_Rate_upto_11_2020.csv` | Jan 2020 – Oct 2020 | By state and geographic zone |
 
 ## Run
 
 ```bash
-pip install pandas numpy scipy scikit-learn matplotlib seaborn
+pip install -r requirements.txt
 python unemployment_analysis.py
 ```
 
@@ -34,6 +34,7 @@ This regenerates everything in `outputs/`: cleaned data, summary statistics, the
 |---|---|
 | `unemployment_analysis.py` | Cleaning, analysis, statistical test, model and charts |
 | `REPORT.md` | Methods, findings and policy implications |
+| `requirements.txt` | Python packages needed |
 | `outputs/*.csv` | Cleaned datasets, state ranking, summary statistics, model metrics |
 | `outputs/covid_impact_ttest.txt` | Before vs during COVID t-test |
 | `outputs/charts/01`–`10` | National trend, rural vs urban, COVID impact, seasonality, state and zone comparisons, recovery, correlation, feature importance, actual vs predicted |

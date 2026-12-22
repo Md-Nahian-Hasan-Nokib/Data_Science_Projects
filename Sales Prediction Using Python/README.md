@@ -28,3 +28,4 @@ python sales_prediction.py --predict 150 30 10   # forecast one plan: TV Radio [
 | `outputs/` | Result tables (CSV) |
 | `outputs/charts/` | Charts `01`–`09` |
 | `REPORT.md` | Methods, findings, recommendations, limitations |
+| `requirements.txt` | Python packages needed |

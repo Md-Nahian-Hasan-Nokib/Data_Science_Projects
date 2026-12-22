@@ -4,7 +4,7 @@ CodeAlpha Data Science Internship: predict the selling price of a used car from 
 
 ## Results
 
-- **Model:** Gradient Boosting Regressor (300 trees, depth 4, learning rate 0.05). It was benchmarked against Linear, Ridge and Random Forest regression and gave the best, most stable cross-validated R².
+- **Model:** Gradient Boosting Regressor (300 trees, depth 4, learning rate 0.05).
 - **Hold-out test set (60 cars):** R² = 0.825, mean absolute error ≈ 1.03 lakhs, RMSE ≈ 2.12 lakhs.
 - **5-fold cross-validation (training set):** mean R² = 0.865 (± 0.128).
 
@@ -18,17 +18,18 @@ CodeAlpha Data Science Internship: predict the selling price of a used car from 
 ## Run
 
 ```bash
-pip install pandas scikit-learn matplotlib seaborn
+pip install -r requirements.txt
 python car_price_prediction.py
 ```
 
 ## Files
 
-| File | Contents |
+| Path | Contents |
 |---|---|
-| `car data.csv` | Dataset: 301 used-car listings, prices in lakhs |
+| `data/car data.csv` | Dataset: 301 used-car listings, prices in lakhs |
 | `car_price_prediction.py` | Cleaning, feature engineering, training and evaluation |
-| `model_results.csv` | Test R², MAE, RMSE and cross-validated R² |
-| `correlation_heatmap.png` | Correlation between the numeric features and selling price |
-| `actual_vs_predicted.png` | Predicted vs actual selling price on the test set |
-| `feature_importance.png` | Which features drive the model's price predictions |
+| `requirements.txt` | Python packages needed |
+| `outputs/model_results.csv` | Test R², MAE, RMSE and cross-validated R² |
+| `outputs/charts/correlation_heatmap.png` | Correlation between the numeric features and selling price |
+| `outputs/charts/actual_vs_predicted.png` | Predicted vs actual selling price on the test set |
+| `outputs/charts/feature_importance.png` | Which features drive the model's price predictions |

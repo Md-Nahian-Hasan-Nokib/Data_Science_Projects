@@ -19,18 +19,19 @@ CodeAlpha Data Science Internship: classify iris flowers into three species (*se
 ## Run
 
 ```bash
-pip install pandas scikit-learn matplotlib seaborn
+pip install -r requirements.txt
 python iris_classification.py
 ```
 
 ## Files
 
-| File | Contents |
+| Path | Contents |
 |---|---|
-| `Iris.csv` | Dataset: 150 flowers, 4 measurements (cm) plus species |
+| `data/Iris.csv` | Dataset: 150 flowers, 4 measurements (cm) plus species |
 | `iris_classification.py` | Cleaning, exploration, training and evaluation |
-| `model_results.csv` | Test and cross-validated accuracy and ROC-AUC |
-| `pairplot.png` | Every pair of measurements, colored by species |
-| `correlation_heatmap.png` | Correlation between the four measurements |
-| `confusion_matrix.png` | Predicted vs actual species on the test set |
-| `roc_curve.png` | One-vs-rest ROC curve for each species |
+| `requirements.txt` | Python packages needed |
+| `outputs/model_results.csv` | Test and cross-validated accuracy and ROC-AUC |
+| `outputs/charts/pairplot.png` | Every pair of measurements, colored by species |
+| `outputs/charts/correlation_heatmap.png` | Correlation between the four measurements |
+| `outputs/charts/confusion_matrix.png` | Predicted vs actual species on the test set |
+| `outputs/charts/roc_curve.png` | One-vs-rest ROC curve for each species |

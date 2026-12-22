@@ -1,0 +1,9 @@
+# Installs everything needed to run all four projects.
+numpy>=2.0
+pandas>=2.2
+scipy>=1.10
+# Upper bound: the Iris project uses SVC(probability=True), removed in scikit-learn 1.11
+scikit-learn>=1.5,<1.11
+statsmodels>=0.14
+matplotlib>=3.6
+seaborn>=0.13
